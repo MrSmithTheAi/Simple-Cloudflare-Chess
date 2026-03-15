@@ -1,7 +1,7 @@
 // API catch-all handler for AI-Email-Chess
 // Handles all /api/* routes
 
-const ALLOWED_ORIGINS = ['https://ai-email-chess.pages.dev', 'https://ai-email-chess.mr-smith-ai.com'];
+const ALLOWED_ORIGINS = ['https://your-project.pages.dev', 'https://your-domain.com'];
 
 function generateSessionToken() {
   const array = new Uint8Array(32);
@@ -108,7 +108,7 @@ async function sendEmail(env, to, subject, text) {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.RESEND_API_KEY },
-      body: JSON.stringify({ from: env.FROM_EMAIL || 'WebChess <alerts@mr-smith-ai.com>', to, subject, text })
+      body: JSON.stringify({ from: env.FROM_EMAIL || 'WebChess <alerts@your-domain.com>', to, subject, text })
     });
     return response.ok ? { success: true } : { success: false, error: await response.text() };
   } catch (e) {

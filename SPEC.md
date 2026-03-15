@@ -1,145 +1,125 @@
-# AI-Email-Chess Specification
+# Simple Cloudflare Chess Specification
 
 ## Project Overview
-- **Name**: AI-Email-Chess
+- **Name**: Simple Cloudflare Chess
 - **Type**: Full-stack web application
 - **Core Functionality**: Chess game with email notifications, user registration via invites
 - **Target Users**: Chess players who want email-based game notifications
-- **Tech Stack**: Cloudflare Pages, D1, Resend
+- **Tech Stack**: Cloudflare Workers/Pages, D1 Database, Resend
 
 ## Database Schema (D1)
 
-### Tables
+See `schema.sql` for the complete database schema.
 
-```sql
--- users table
-CREATE TABLE users (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  email TEXT UNIQUE NOT NULL,
-  password_hash TEXT NOT NULL,
-  is_admin INTEGER DEFAULT 0,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
+### Key Tables
 
--- games table
-CREATE TABLE games (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  white_player_id INTEGER REFERENCES users(id),
-  black_player_id INTEGER REFERENCES users(id),
-  status TEXT DEFAULT 'pending', -- pending, active, completed, draw, resigned
-  winner TEXT, -- white, black, null
-  move_count INTEGER DEFAULT 0,
-  draw_offered_by INTEGER,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-
--- moves table
-CREATE TABLE moves (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  game_id INTEGER REFERENCES games(id),
-  move_number INTEGER NOT NULL,
-  from_square TEXT NOT NULL,
-  to_square TEXT NOT NULL,
-  piece TEXT NOT NULL,
-  captured_piece TEXT,
-  comment TEXT,
-  timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-
--- comments table
-CREATE TABLE comments (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  move_id INTEGER REFERENCES moves(id),
-  content TEXT NOT NULL,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-
--- invitations table (for admin invites)
-CREATE TABLE invitations (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  email TEXT UNIQUE NOT NULL,
-  token TEXT UNIQUE NOT NULL,
-  is_admin INTEGER DEFAULT 0,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  used_at DATETIME
-);
-
--- sessions table (for user authentication)
-CREATE TABLE sessions (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER REFERENCES users(id),
-  token TEXT UNIQUE NOT NULL,
-  expires_at DATETIME NOT NULL
-);
-
--- invitation_requests table (for public invitation requests)
-CREATE TABLE invitation_requests (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  email TEXT NOT NULL,
-  status TEXT DEFAULT 'pending',
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-```
+- **users**: User accounts with email-based authentication
+- **games**: Chess games with status tracking (pending/active/completed)
+- **moves**: Move history with algebraic notation
+- **invitations**: Invitation tokens for user registration
+- **sessions**: Login session management
 
 ## API Endpoints
 
-### Users
+### Authentication
 - `POST /api/users/register` - Register with invitation token
-- `POST /api/users/login` - Login (returns session)
-- `GET /api/users/me` - Get current user
-- `GET /api/users` - List all users (admin only)
-- `PUT /api/users/:id` - Update user (admin only)
-- `DELETE /api/users/:id` - Delete user (admin only)
+- `POST /api/users/login` - Login with email (magic link style)
+- `GET /api/users/me` - Get current user info
 
 ### Games
-- `POST /api/games` - Create new game
+- `POST /api/games` - Create new game (challenge)
 - `GET /api/games` - List user's games
-- `GET /api/games/:id` - Get game state
+- `GET /api/games/:id` - Get game state and moves
 - `POST /api/games/:id/move` - Make a move
 - `POST /api/games/:id/draw` - Offer/accept draw
 - `POST /api/games/:id/resign` - Resign game
 
-### Comments
-- `POST /api/moves/:moveId/comments` - Add comment to move
+### Challenges
+- `POST /api/challenges/:id/accept` - Accept a challenge
+- `POST /api/challenges/:id/reject` - Reject a challenge
+
+### Users (Admin Only)
+- `GET /api/users` - List all users
+- `POST /api/users` - Create user manually
+- `DELETE /api/users/:id` - Delete user
 
 ### Invitations
-- `POST /api/invitations` - Create invitation (admin only)
-- `GET /api/invitations/:token` - Verify invitation
+- `POST /api/invitations` - Create invitation (admin)
+- `POST /api/invitations/request` - Request invitation (public)
 
 ## UI Pages
 
-1. **Home** (`/`) - Landing page with login/register
-2. **Dashboard** (`/dashboard`) - List of games, create new game
-3. **Game** (`/game/:id`) - Chess board, move history, comments
-4. **Admin** (`/admin`) - User management (admin only)
+1. **Home/Landing** (`/`) - Login and registration
+2. **Dashboard** (`/`) - Game list, create new game, pending challenges
+3. **Game** (`/?game=:id`) - Chess board with move history
+4. **Admin** (`/`) - User management panel (admin only)
 
-## Chess Logic
-- Full legal move enforcement using chess.js library
-- Piece movement rules
-- Check/checkmate detection
-- Castling, en passant, pawn promotion
-- Draw detection (stalemate, insufficient material)
+## Chess Features
 
-## Email Notifications
-- Send via Resend when opponent makes move
-- Include game link in email
-- From: WebChess <alerts@mr-smith-ai.com>
+- Full legal move enforcement using chess.js
+- Piece selection highlighting
+- Valid move indicators
+- Move history with navigation (start, prev, next, end)
+- Pawn promotion modal
+- Draw offers and resignation
+- Game status (check, checkmate, stalemate)
+- Color selection (white/black/random)
+
+## Email Notifications (Resend)
+
+Emails sent for:
+- Game invitations/challenges
+- Challenge accepted/rejected
+- Move notifications
+
+Configure in wrangler.toml:
+- `FROM_EMAIL` - Sender email (must match Resend domain)
+- `RESEND_API_KEY` - Set via `wrangler secret put RESEND_API_KEY`
 
 ## UI Design
-- Wood-grain themed chessboard (browns, creams)
-- Move history panel on right side
-- Comment area per move
-- Navigation: Previous/Next buttons
-- Draw/Resign buttons
-- Clean, warm aesthetic
 
-## Acceptance Criteria
-1. Users can register only via invitation
-2. Admin can invite users via email
-3. Two players can play chess with all legal moves
-4. Move notifications sent via email
-5. Game can be reviewed with navigation
-6. Draw/resign functionality works
-7. Admin panel accessible only to testaismith@gmail.com
-8. Deployed and working on Cloudflare Pages
+- Wood-grain themed chessboard
+- Professional SVG chess pieces (Lichess cburnett set)
+- Responsive design (mobile-friendly)
+- Warm brown/cream color palette
+- Move history panel
+- Challenge management with accept/reject
+
+## Configuration
+
+### Required Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `ADMIN_EMAIL` | Email of the admin user |
+| `FROM_EMAIL` | Email sender address |
+| `FIRST_ADMIN_EMAIL` | (Optional) Auto-create first admin |
+
+### Required Secrets
+
+| Secret | Description |
+|--------|-------------|
+| `RESEND_API_KEY` | Resend API key for emails |
+
+## Deployment
+
+See README.md for detailed deployment instructions.
+
+### Quick Commands
+
+```bash
+# Create database
+wrangler d1 create my-chess-db
+
+# Run schema
+wrangler d1 execute my-chess-db --file=./schema.sql
+
+# Deploy Worker
+wrangler deploy
+
+# Deploy Pages
+cd pages && wrangler pages deploy . --project-name=my-chess --branch=main
+
+# Set email secret
+wrangler secret put RESEND_API_KEY
+```

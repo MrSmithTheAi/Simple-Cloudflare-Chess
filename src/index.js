@@ -143,7 +143,7 @@ const INDEX_HTML = `<!DOCTYPE html>
   <div id="notification" class="notification hidden"></div>
   <script>
 let currentUser=null,currentGame=null,game=new Chess(),selectedSquare=null,validMoves=[],moveHistory=[],currentMoveIndex=-1,pendingPromotion=null;
-const API_BASE='';const ADMIN_EMAIL='testaismith@gmail.com';
+const API_BASE='';const ADMIN_EMAIL='your-admin@example.com';
 const urlParams=new URLSearchParams(window.location.search);const inviteToken=urlParams.get('token');
 async function init(){const savedUser=localStorage.getItem('chess_user');if(savedUser){currentUser=JSON.parse(savedUser);showDashboard()}if(inviteToken){document.getElementById('invite-token').value=inviteToken;showAuth()}document.getElementById('nav-home').onclick=e=>{e.preventDefault();showAuth()};document.getElementById('nav-dashboard').onclick=e=>{e.preventDefault();showDashboard()};document.getElementById('nav-logout').onclick=e=>{e.preventDefault();logout()};document.getElementById('nav-admin').onclick=e=>{e.preventDefault();showAdmin()}}
 function showNotification(message,isError=false){const notif=document.getElementById('notification');notif.textContent=message;notif.style.background=isError?'#c44':'var(--wood-dark)';notif.classList.remove('hidden');setTimeout(()=>notif.classList.add('hidden'),3000)}
@@ -455,7 +455,7 @@ async function sendEmail(env, to, subject, text) {
     await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.RESEND_API_KEY },
-      body: JSON.stringify({ from: env.FROM_EMAIL || 'WebChess <alerts@mr-smith-ai.com>', to, subject, text })
+      body: JSON.stringify({ from: env.FROM_EMAIL || 'WebChess <alerts@your-domain.com>', to, subject, text })
     });
   } catch (e) { console.error('Email failed:', e); }
 }
