@@ -98,59 +98,39 @@ else
     read -p "Enter existing database ID (or press Enter to create later): " DATABASE_ID
 fi
 
-# Update wrangler.toml
+# Update files with user's configuration
 echo ""
 echo "--- Updating Configuration Files ---"
 echo ""
 
-# Root wrangler.toml
-cat > wrangler.toml << EOF
-name = "$PROJECT_NAME"
-main = "src/index.js"
-compatibility_date = "2024-01-01"
+# Function to update a file
+update_file() {
+    local file="$1"
+    local placeholder="$2"
+    local value="$3"
+    sed -i "s|$placeholder|$value|g" "$file"
+}
 
-[[d1_databases]]
-binding = "DB"
-database_name = "$PROJECT_NAME-db"
-database_id = "${DATABASE_ID:-YOUR_DATABASE_ID_HERE}"
+# Update all configuration files
+update_file "wrangler.toml" "your-project-name" "$PROJECT_NAME"
+update_file "wrangler.toml" "YOUR_DATABASE_ID_HERE" "${DATABASE_ID:-YOUR_DATABASE_ID_HERE}"
+update_file "wrangler.toml" "alerts@your-domain.com" "$FROM_EMAIL"
+update_file "wrangler.toml" "your-admin@example.com" "$ADMIN_EMAIL"
 
-# SECURITY: RESEND_API_KEY should be set as a secret via: wrangler secret put RESEND_API_KEY
-# Never commit API keys to version control!
+update_file "pages/wrangler.toml" "your-project-name" "$PROJECT_NAME"
+update_file "pages/wrangler.toml" "YOUR_DATABASE_ID_HERE" "${DATABASE_ID:-YOUR_DATABASE_ID_HERE}"
+update_file "pages/wrangler.toml" "your-admin@example.com" "$ADMIN_EMAIL"
 
-[vars]
-FROM_EMAIL = "$FROM_EMAIL"
-ADMIN_EMAIL = "$ADMIN_EMAIL"
-$FIRST_ADMIN
-EOF
+update_file "pages/functions/api/[[route]].js" "your-project.pages.dev" "$PROJECT_NAME.pages.dev"
+update_file "pages/functions/api/[[route]].js" "your-domain.com" "${DOMAIN_EXTRA:-$DOMAIN}"
+update_file "pages/functions/api/[[route]].js" "alerts@your-domain.com" "$FROM_EMAIL"
 
-# Pages wrangler.toml
-cat > pages/wrangler.toml << EOF
-name = "$PROJECT_NAME"
-compatibility_date = "2024-01-01"
+update_file "src/index.js" "your-admin@example.com" "$ADMIN_EMAIL"
+update_file "src/index.js" "alerts@your-domain.com" "$FROM_EMAIL"
 
-[[d1_databases]]
-binding = "DB"
-database_name = "$PROJECT_NAME-db"
-database_id = "${DATABASE_ID:-YOUR_DATABASE_ID_HERE}"
-
-[vars]
-ADMIN_EMAIL = "$ADMIN_EMAIL"
-EOF
-
-# Update ALLOWED_ORIGINS in Pages API
-sed -i "s|const ALLOWED_ORIGINS = \[.*\]|const ALLOWED_ORIGINS = ['https://$PROJECT_NAME.pages.dev'${DOMAIN_EXTRA:+, 'https://$DOMAIN_EXTRA'}];|" pages/functions/api/\[\[route\]\].js
-
-# Update src/index.js ADMIN_EMAIL
-sed -i "s|const ADMIN_EMAIL='[^']*'|const ADMIN_EMAIL='$ADMIN_EMAIL'|" src/index.js
-
-# Update FROM_EMAIL default
-sed -i "s|alerts@mr-smith-ai.com|$FROM_EMAIL|g" src/index.js
-sed -i "s|alerts@mr-smith-ai.com|$FROM_EMAIL|g" pages/functions/api/\[\[route\]\].js
-
-# Update SPEC.md
-sed -i "s|testaismith@gmail.com|$ADMIN_EMAIL|g" SPEC.md
-sed -i "s|alerts@mr-smith-ai.com|$FROM_EMAIL|g" SPEC.md
-sed -i "s|ai-email-chess.pages.dev|$DOMAIN|g" SPEC.md
+update_file "SPEC.md" "your-admin@example.com" "$ADMIN_EMAIL"
+update_file "SPEC.md" "alerts@your-domain.com" "$FROM_EMAIL"
+update_file "SPEC.md" "your-project.pages.dev" "$DOMAIN"
 
 # Create .env.example
 cat > .env.example << EOF
