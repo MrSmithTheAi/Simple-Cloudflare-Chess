@@ -21,7 +21,7 @@ const INDEX_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI-Email-Chess</title>
+  <title>Simple Cloudflare Chess</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -123,9 +123,9 @@ const INDEX_HTML = `<!DOCTYPE html>
 </head>
 <body>
   <div class="container">
-    <header><h1>♟️ AI-Email-Chess</h1><div class="menu-dropdown" id="menu-dropdown"><button class="menu-btn" onclick="toggleMenu()">☰</button><div class="menu-content" id="menu-content"><a href="#" id="nav-home">Home</a><a href="#" id="nav-dashboard" class="hidden">Dashboard</a><a href="#" id="nav-admin" class="hidden">Admin</a><a href="#" id="nav-logout" class="hidden">Logout</a></div></div></header>
+    <header><h1>♟️ Simple Cloudflare Chess</h1><div class="menu-dropdown" id="menu-dropdown"><button class="menu-btn" onclick="toggleMenu()">☰</button><div class="menu-content" id="menu-content"><a href="#" id="nav-home">Home</a><a href="#" id="nav-dashboard" class="hidden">Dashboard</a><a href="#" id="nav-admin" class="hidden">Admin</a><a href="#" id="nav-logout" class="hidden">Logout</a></div></div></header>
     <div id="auth-section" class="auth-section">
-      <h2>Welcome to AI-Email-Chess</h2><p style="margin:15px 0">Play chess via email notifications</p>
+      <h2>Welcome to Simple Cloudflare Chess</h2><p style="margin:15px 0">Play chess with email notifications</p>
       <div id="login-form"><h3>Login</h3><input type="email" id="login-email" placeholder="Your email"><button onclick="login()">Login</button></div>
       <div id="register-form" style="margin-top:30px"><h3>Register with Invitation</h3><input type="text" id="invite-token" placeholder="Invitation Token"><input type="email" id="register-email" placeholder="Your email"><button onclick="register()">Register</button></div>
       <p style="margin-top:20px"><a href="#" onclick="showRequestInvite()" style="color:var(--wood-light)">Request an invitation</a></p>
@@ -431,7 +431,7 @@ async function handleApi(request, env, url) {
       const token = crypto.randomUUID();
       await env.DB.prepare('INSERT INTO invitations (email, token) VALUES (?, ?)').bind(email, token).run();
       const inviteUrl = url.origin + '/?token=' + token;
-      await sendEmail(env, email, 'You are invited to AI-Email-Chess', 'You have been invited to play chess!\n\nClick to register: ' + inviteUrl);
+      await sendEmail(env, email, 'You are invited to play chess', 'You have been invited to play chess!\n\nClick to register: ' + inviteUrl);
       await sendEmail(env, env.ADMIN_EMAIL, 'New user invitation sent', 'Invitation sent to ' + email + '.\n\nToken: ' + token);
       return json({ success: true, token });
     }

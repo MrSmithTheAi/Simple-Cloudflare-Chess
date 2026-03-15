@@ -1,4 +1,4 @@
-// API catch-all handler for AI-Email-Chess
+// API catch-all handler for Simple Cloudflare Chess
 // Handles all /api/* routes
 
 const ALLOWED_ORIGINS = ['https://your-project.pages.dev', 'https://your-domain.com'];

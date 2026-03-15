@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI-Email-Chess</title>
+  <title>Simple Cloudflare Chess</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <div class="container">
-    <header><h1>♟️ AI-Email-Chess</h1><nav><a href="#" id="nav-home">Home</a><a href="#" id="nav-dashboard" class="hidden">Dashboard</a><a href="#" id="nav-admin" class="hidden">Admin</a><a href="#" id="nav-logout" class="hidden">Logout</a></nav></header>
+    <header><h1>♟️ Simple Cloudflare Chess</h1><nav><a href="#" id="nav-home">Home</a><a href="#" id="nav-dashboard" class="hidden">Dashboard</a><a href="#" id="nav-admin" class="hidden">Admin</a><a href="#" id="nav-logout" class="hidden">Logout</a></nav></header>
     <div id="auth-section" class="auth-section">
-      <h2>Welcome to AI-Email-Chess</h2><p style="margin:15px 0">Play chess via email notifications</p>
+      <h2>Welcome to Simple Cloudflare Chess</h2><p style="margin:15px 0">Play chess with email notifications</p>
       <div id="login-form"><h3>Login</h3><input type="email" id="login-email" placeholder="Your email"><input type="password" id="login-password" placeholder="Your password"><button onclick="login()">Login</button></div>
       <div id="register-form" style="margin-top:30px"><h3>Register with Invitation</h3><input type="text" id="invite-token" placeholder="Invitation Token"><input type="email" id="register-email" placeholder="Your email"><input type="password" id="register-password" placeholder="Choose a password"><button onclick="register()">Register</button></div>
       <p style="margin-top:20px"><a href="#" onclick="showRequestInvite()" style="color:var(--wood-light)">Request an invitation</a></p>
