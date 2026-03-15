@@ -1,0 +1,11 @@
+name = "ai-email-chess"
+compatibility_date = "2024-01-01"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ai-email-chess-db"
+database_id = "b76ad0a2-2e46-4c9c-88ad-1acd078a7095"
+
+[vars]
+ADMIN_EMAIL = "testaismith@gmail.com"

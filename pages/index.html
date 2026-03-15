@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-Email-Chess</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header><h1>♟️ AI-Email-Chess</h1><nav><a href="#" id="nav-home">Home</a><a href="#" id="nav-dashboard" class="hidden">Dashboard</a><a href="#" id="nav-admin" class="hidden">Admin</a><a href="#" id="nav-logout" class="hidden">Logout</a></nav></header>
+    <div id="auth-section" class="auth-section">
+      <h2>Welcome to AI-Email-Chess</h2><p style="margin:15px 0">Play chess via email notifications</p>
+      <div id="login-form"><h3>Login</h3><input type="email" id="login-email" placeholder="Your email"><input type="password" id="login-password" placeholder="Your password"><button onclick="login()">Login</button></div>
+      <div id="register-form" style="margin-top:30px"><h3>Register with Invitation</h3><input type="text" id="invite-token" placeholder="Invitation Token"><input type="email" id="register-email" placeholder="Your email"><input type="password" id="register-password" placeholder="Choose a password"><button onclick="register()">Register</button></div>
+      <p style="margin-top:20px"><a href="#" onclick="showRequestInvite()" style="color:var(--wood-light)">Request an invitation</a></p>
+      <div id="forgot-section" style="margin-top:20px"><p><a href="#" onclick="showForgotPassword()" style="color:var(--wood-light)">Forgot password?</a></p></div>
+    </div>
+    <div id="forgot-password-section" class="auth-section hidden"><h2>Reset Password</h2><p>Enter your email to receive a password reset link.</p><input type="email" id="forgot-email" placeholder="Your email"><button onclick="requestPasswordReset()">Send Reset Link</button><button class="secondary" onclick="showAuth()">Back to Login</button></div>
+    <div id="invite-section" class="invite-section hidden"><h2>Request Invitation</h2><p>Admin will review your request and send you an invitation.</p><input type="email" id="request-email" placeholder="Your email"><button onclick="requestInvite()">Request Invitation</button><button class="secondary" onclick="showAuth()">Back</button></div>
+    <div id="dashboard-section" class="dashboard-section hidden"><h2>Your Games</h2><div style="margin:20px 0"><h3>Create New Game</h3><select id="opponent-select"><option value="">Select opponent</option></select><select id="color-select"><option value="random">Random</option><option value="white">Play White</option><option value="black">Play Black</option></select><button onclick="createGame()">Send Challenge</button></div><h3>Pending Challenges</h3><ul id="pending-games" class="game-list"></ul><h3>Active Games</h3><ul id="active-games" class="game-list"></ul><h3>Completed Games</h3><ul id="completed-games" class="game-list"></ul></div>
+    <div id="game-section" class="game-section hidden">
+      <div class="chess-container">
+        <div class="board-wrapper"><div id="chessboard"></div><div id="promotion-modal" class="promotion-modal hidden"><div class="promotion-options" id="promotion-options"></div></div></div>
+        <div class="game-info"><h3 id="game-title">Game</h3><div class="your-color" id="your-color"></div><div class="turn-indicator"><span class="turn-dot" id="turn-dot"></span><span id="turn-text">White's turn</span></div><div class="game-status" id="game-status"></div><div class="controls"><button onclick="goToStart()">⏮ Start</button><button onclick="goBack()" class="secondary">◀ Prev</button><button onclick="goForward()" class="secondary">Next ▶</button><button onclick="goToEnd()">⏭ End</button><button onclick="flipBoard()" class="secondary">🔄 Flip</button></div><div class="controls"><button onclick="offerDraw()" id="draw-btn">Offer Draw</button><button onclick="acceptDraw()" id="accept-draw-btn" class="hidden">Accept Draw</button><button onclick="declineDraw()" id="decline-draw-btn" class="hidden">Decline Draw</button><button onclick="resignGame()" class="danger" id="resign-btn">Resign</button><button onclick="exportGame()" class="secondary">📥 Export PGN</button></div><h4>Move History</h4><div class="move-history" id="move-history"></div><div class="comment-section" id="comment-section"><h4>Comments</h4><div class="comments-list" id="comments-list"></div><textarea id="comment-input" placeholder="Add a comment..." rows="2"></textarea><button onclick="addComment()" id="add-comment-btn">Add Comment</button></div><div style="margin-top:20px"><button class="secondary" onclick="showDashboard()">← Back to Dashboard</button></div></div>
+      </div>
+    </div>
+    <div id="admin-section" class="admin-section hidden">
+      <h2>Admin Panel</h2>
+      <div style="margin:20px 0"><h3>Invite New User</h3><input type="email" id="invite-email" placeholder="User email"><button onclick="sendInvite()">Send Invitation</button></div>
+      <div style="margin:20px 0"><h3>Add User Manually</h3><input type="email" id="manual-email" placeholder="User email"><input type="password" id="manual-password" placeholder="Password"><button onclick="addUser()">Add User</button></div>
+      <h3>All Users</h3><table id="users-table"><thead><tr><th>ID</th><th>Email</th><th>Created</th><th>Actions</th></tr></thead><tbody></tbody></table>
+      <div class="requests-section"><h3>Invitation Requests</h3><div id="invite-requests"></div></div>
+    </div>
+  </div>
+  <div id="notification" class="notification hidden"></div>
+  <script src="/client.js"></script>
+</body>
+</html>

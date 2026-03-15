@@ -1,0 +1,17 @@
+name = "ai-email-chess"
+main = "src/index.js"
+compatibility_date = "2024-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ai-email-chess-db"
+database_id = "b76ad0a2-2e46-4c9c-88ad-1acd078a7095"
+
+# SECURITY: RESEND_API_KEY should be set as a secret via: wrangler secret put RESEND_API_KEY
+# Never commit API keys to version control!
+
+[vars]
+FROM_EMAIL = "alerts@mr-smith-ai.com"
+ADMIN_EMAIL = "testaismith@gmail.com"
+# FIRST_ADMIN_EMAIL can be set to auto-create first admin on deployment
+# FIRST_ADMIN_EMAIL = "your-email@example.com"
