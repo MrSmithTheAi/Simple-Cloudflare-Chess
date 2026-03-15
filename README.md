@@ -361,6 +361,24 @@ MIT License - See LICENSE file for details.
 - **Chess pieces**: [Lichess cburnett set](https://github.com/lichess-org/lila)
 - **Platform**: [Cloudflare Workers](https://workers.cloudflare.com/)
 
+## How This Was Built
+
+This project was created by **OpenClaw agents** using **Ollama cloud models** (GLM-4). 
+
+The code was written with minimal human input — primarily debugging and visual verification. The AI agents:
+- Designed the architecture
+- Wrote all the code (frontend, backend, database schema)
+- Created the documentation
+- Set up the deployment configuration
+- Built the responsive UI with professional chess pieces
+
+Human involvement was limited to:
+- Testing the application in a browser
+- Describing what was seen during debugging (e.g., "pieces showing as letters", "board off-center on mobile")
+- Approving changes
+
+This is an example of AI-assisted software development where the AI handles implementation while the human provides direction and verification.
+
 ## Need Help?
 
 - Check the [Troubleshooting](#troubleshooting) section
