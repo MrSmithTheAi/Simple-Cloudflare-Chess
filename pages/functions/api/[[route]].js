@@ -289,7 +289,7 @@ export async function onRequest(context) {
     if (path === '/api/games' && method === 'GET') {
       const session = await getSession(request, env);
       if (!session) return json({ error: 'Not authenticated' }, 401, corsHeaders);
-      const games = await withForeignKeys(env, () => env.DB.prepare('SELECT g.*, w.email as white_email, b.email as black_email FROM games g LEFT JOIN users w ON g.white_player_id = w.id LEFT JOIN users b ON g.black_player_id = b.id WHERE g.white_player_id = ? OR g.black_player_id = ? ORDER BY g.updated_at DESC').bind(session.id, session.id).all());
+      const games = await withForeignKeys(env, () => env.DB.prepare('SELECT g.*, w.username as white_username, b.username as black_username FROM games g LEFT JOIN users w ON g.white_player_id = w.id LEFT JOIN users b ON g.black_player_id = b.id WHERE g.white_player_id = ? OR g.black_player_id = ? ORDER BY g.updated_at DESC').bind(session.id, session.id).all());
       return json(games.results, 200, corsHeaders);
     }
 
@@ -339,7 +339,7 @@ export async function onRequest(context) {
           'Log in to accept or reject the challenge.');
       }
 
-      return json({ game: { ...game, white_email: whiteUser?.email, black_email: blackUser?.email }, message: 'Challenge sent! Waiting for opponent to accept.' }, 200, corsHeaders);
+      return json({ game: { ...game, white_username: whiteUser?.username, black_username: blackUser?.username }, message: 'Challenge sent! Waiting for opponent to accept.' }, 200, corsHeaders);
     }
 
     // Accept challenge
@@ -348,7 +348,7 @@ export async function onRequest(context) {
       const session = await getSession(request, env);
       if (!session) return json({ error: 'Not authenticated' }, 401, corsHeaders);
       const gameId = parseInt(acceptChallengeMatch[0]);
-      const game = await withForeignKeys(env, () => env.DB.prepare('SELECT g.*, w.email as white_email, b.email as black_email FROM games g LEFT JOIN users w ON g.white_player_id = w.id LEFT JOIN users b ON g.black_player_id = b.id WHERE g.id = ?').bind(gameId).first());
+      const game = await withForeignKeys(env, () => env.DB.prepare('SELECT g.*, w.username as white_username, b.username as black_username FROM games g LEFT JOIN users w ON g.white_player_id = w.id LEFT JOIN users b ON g.black_player_id = b.id WHERE g.id = ?').bind(gameId).first());
       if (!game) return json({ error: 'Game not found' }, 404, corsHeaders);
       if (game.status !== 'pending') return json({ error: 'Game is not pending' }, 400, corsHeaders);
       if (session.id !== game.white_player_id && session.id !== game.black_player_id) {
@@ -371,7 +371,7 @@ export async function onRequest(context) {
       const session = await getSession(request, env);
       if (!session) return json({ error: 'Not authenticated' }, 401, corsHeaders);
       const gameId = parseInt(rejectChallengeMatch[0]);
-      const game = await withForeignKeys(env, () => env.DB.prepare('SELECT g.*, w.email as white_email, b.email as black_email FROM games g LEFT JOIN users w ON g.white_player_id = w.id LEFT JOIN users b ON g.black_player_id = b.id WHERE g.id = ?').bind(gameId).first());
+      const game = await withForeignKeys(env, () => env.DB.prepare('SELECT g.*, w.username as white_username, b.username as black_username FROM games g LEFT JOIN users w ON g.white_player_id = w.id LEFT JOIN users b ON g.black_player_id = b.id WHERE g.id = ?').bind(gameId).first());
       if (!game) return json({ error: 'Game not found' }, 404, corsHeaders);
       if (game.status !== 'pending') return json({ error: 'Game is not pending' }, 400, corsHeaders);
       if (session.id !== game.white_player_id && session.id !== game.black_player_id) {
@@ -394,7 +394,7 @@ export async function onRequest(context) {
       if (!session) return json({ error: 'Not authenticated' }, 401, corsHeaders);
       const gameId = getGameMatch[0];
 
-      const game = await withForeignKeys(env, () => env.DB.prepare('SELECT g.*, w.email as white_email, b.email as black_email FROM games g LEFT JOIN users w ON g.white_player_id = w.id LEFT JOIN users b ON g.black_player_id = b.id WHERE g.id = ?').bind(gameId).first());
+      const game = await withForeignKeys(env, () => env.DB.prepare('SELECT g.*, w.username as white_username, b.username as black_username FROM games g LEFT JOIN users w ON g.white_player_id = w.id LEFT JOIN users b ON g.black_player_id = b.id WHERE g.id = ?').bind(gameId).first());
       if (!game) return json({ error: 'Game not found' }, 404, corsHeaders);
 
       const moves = await withForeignKeys(env, () => env.DB.prepare('SELECT * FROM moves WHERE game_id = ? ORDER BY move_number').bind(gameId).all());
@@ -428,13 +428,13 @@ export async function onRequest(context) {
       await withForeignKeys(env, () => env.DB.prepare('UPDATE games SET move_count = ?, updated_at = datetime("now"), draw_offered_by = NULL WHERE id = ?').bind(move_number, gameId).run());
 
       const move = await withForeignKeys(env, () => env.DB.prepare('SELECT * FROM moves WHERE id = ?').bind(result.meta.last_row_id).first());
-      const updatedGame = await withForeignKeys(env, () => env.DB.prepare('SELECT g.*, w.email as white_email, b.email as black_email FROM games g LEFT JOIN users w ON g.white_player_id = w.id LEFT JOIN users b ON g.black_player_id = b.id WHERE g.id = ?').bind(gameId).first());
+      const updatedGame = await withForeignKeys(env, () => env.DB.prepare('SELECT g.*, w.username as white_username, b.username as black_username FROM games g LEFT JOIN users w ON g.white_player_id = w.id LEFT JOIN users b ON g.black_player_id = b.id WHERE g.id = ?').bind(gameId).first());
 
       // Notify opponent
       const opponentId = isWhite ? game.black_player_id : game.white_player_id;
       const opponentUser = await withForeignKeys(env, () => env.DB.prepare('SELECT email FROM users WHERE id = ?').bind(opponentId).first());
       if (opponentUser?.email) {
-        await sendEmail(env, opponentUser.email, 'Your turn in Chess!', `Your opponent moved: ${from_square}-${to_square}. Play at: ${url.origin}/game/${gameId}`);
+        await sendEmail(env, opponentUser.email, 'Your turn in Chess!', `Your opponent moved: ${from_square}-${to_square}. Play at: ${url.origin}/?game=${gameId}`);
       }
 
       return json({ move, game: updatedGame }, 200, corsHeaders);
@@ -502,7 +502,7 @@ export async function onRequest(context) {
       const session = await getSession(request, env);
       if (!session) return json({ error: 'Not authenticated' }, 401, corsHeaders);
       const moveId = commentsMatch[0];
-      const comments = await withForeignKeys(env, () => env.DB.prepare('SELECT c.*, u.email FROM comments c LEFT JOIN users u ON c.user_id = u.id WHERE c.move_id = ? ORDER BY c.created_at').bind(moveId).all());
+      const comments = await withForeignKeys(env, () => env.DB.prepare('SELECT c.*, u.username FROM comments c LEFT JOIN users u ON c.user_id = u.id WHERE c.move_id = ? ORDER BY c.created_at').bind(moveId).all());
       return json(comments.results, 200, corsHeaders);
     }
 

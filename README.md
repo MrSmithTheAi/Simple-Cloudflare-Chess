@@ -10,6 +10,8 @@ A multiplayer chess game with email notifications, built on Cloudflare's edge ne
 - 🎨 **Color Selection** - Choose to play as white, black, or random
 - 📱 **Mobile Responsive** - Works great on phones and tablets
 - 🖼️ **Professional Pieces** - Beautiful SVG chess pieces from Lichess
+- 👥 **Player Names** - See usernames displayed in games (White vs Black)
+- 💬 **Move Comments** - Add comments to specific moves in your games
 
 ## What You Need Before Starting
 

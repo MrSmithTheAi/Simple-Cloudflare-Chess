@@ -115,3 +115,8 @@ th { background: rgba(0,0,0,0.3); color: var(--wood-light); }
 .requests-section { margin-top: 20px; }
 .request-item { padding: 10px; margin: 10px 0; background: rgba(255,255,255,0.1); border-radius: 5px; display: flex; justify-content: space-between; align-items: center; }
 .request-actions { display: flex; gap: 10px; }
+.players-info { font-size: 0.95rem; margin: 8px 0; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 5px; }
+.players-info .player { font-weight: 500; }
+.players-info .white-player { color: #f0f0f0; }
+.players-info .black-player { color: #888; }
+.players-info .vs { margin: 0 8px; color: var(--wood-light); }
